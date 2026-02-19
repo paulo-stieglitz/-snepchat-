@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snapchat · Dark/Light mode toggle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.2s ease;
+        }
+
+        /* cores do body (tema dinâmico via variáveis) */
+        body.dark-mode {
+            background-color: #0a0a0c;
+        }
+
+        body.light-mode {
+            background-color: #f2f0f0;
+        }
+
+        /* card principal com variáveis CSS para cada tema */
+        .snapchat-card {
+            max-width: 440px;
+            width: 100%;
+            border-radius: 36px;
+            overflow: hidden;
+            transition: background-color 0.2s ease, border 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* cores no modo escuro (padrão) */
+        .dark-mode .snapchat-card {
+            background-color: #121212;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid #2a2a2a;
+        }
+
+        .dark-mode .chat-header {
+            background-color: #2c2b0f;
+            border-bottom: 1px solid #414115;
+        }
+
+        .dark-mode .chat-header h1 {
+            color: #fff8d6;
+        }
+
+        .dark-mode .chat-header .time {
+            color: #f5e7b2;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .dark-mode .chat-list {
+            background: #121212;
+        }
+
+        .dark-mode .chat-row {
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .dark-mode .chat-row:active {
+            background: #1f1f1f;
+        }
+
+        .dark-mode .name {
+            color: #f0f0f0;
+        }
+
+        .dark-mode .status-text {
+            color: #b0b0b0;
+        }
+
+        .dark-mode .status-icon {
+            color: #ffe484;
+        }
+
+        .dark-mode .timestamp {
+            color: #b8b8b8;
+            background: #252525;
+            border: 1px solid #3d3d3d;
+        }
+
+        .dark-mode .footer-status {
+            background-color: #1c1c1e;
+            border-top: 1px solid #2e2e2e;
+            color: #9a9a9a;
+        }
+
+        /* cores no modo claro */
+        .light-mode .snapchat-card {
+            background-color: #ffffff;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .light-mode .chat-header {
+            background-color: #fffc00;
+            border-bottom: 1px solid #e0d600;
+        }
+
+        .light-mode .chat-header h1 {
+            color: #111;
+        }
+
+        .light-mode .chat-header .time {
+            color: #1e1e1e;
+            background-color: rgba(0,0,0,0.03);
+        }
+
+        .light-mode .chat-list {
+            background: white;
+        }
+
+        .light-mode .chat-row {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .light-mode .chat-row:active {
+            background: #f8f8f8;
+        }
+
+        .light-mode .name {
+            color: #141414;
+        }
+
+        .light-mode .status-text {
+            color: #7a7a7a;
+        }
+
+        .light-mode .status-icon {
+            color: #555;
+        }
+
+        .light-mode .timestamp {
+            color: #8e8e93;
+            background: #f4f4f4;
+            border: none;
+        }
+
+        .light-mode .footer-status {
+            background-color: #fafafa;
+            border-top: 1px solid #eaeaea;
+            color: #aaa;
+        }
+
+        /* estilos compartilhados (independentes de tema) */
+        .chat-header {
+            padding: 22px 24px 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-weight: 700;
+            transition: background-color 0.2s ease, border 0.2s ease;
+        }
+
+        .chat-header h1 {
+            font-size: 32px;
+            letter-spacing: -0.3px;
+            transition: color 0.2s ease;
+        }
+
+        .chat-header .time {
+            font-size: 20px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 40px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .chat-list {
+            padding: 6px 0;
+            transition: background 0.2s ease;
+        }
+
+        .chat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            transition: background-color 0.2s ease, border 0.2s ease;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 22px;
+            color: #ffffff;
+            flex-shrink: 0;
+            margin-right: 18px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* cores dos avatares (fixas, mas com leve ajuste no light mode) */
+        .avatar.stacy { background: #c57334; }
+        .avatar.ruhi { background: #256ba0; }
+        .avatar.anandu { background: #a1356e; }
+        .avatar.simran { background: #b63e3e; }
+        .avatar.team { background: #2f2f2f; color: #fffc00; }
+        .avatar.ani { background: #1f4b73; }
+        .avatar.flex { background: #2f7a75; }
+        .avatar.prince { background: #b86f2b; }
+        .avatar.ritika { background: #944878; }
+        .avatar.nikita { background: #7a4a6b; }
+
+        /* light mode: avatares um pouco mais vibrantes */
+        .light-mode .avatar.team {
+            background: #3d3d3d;
+            color: #fffc00;
+        }
+
+        .chat-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .name {
+            font-size: 20px;
+            font-weight: 650;
+            letter-spacing: -0.2px;
+            transition: color 0.2s ease;
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .status-icon {
+            font-size: 20px;
+            margin-right: 6px;
+            width: 24px;
+            text-align: center;
+            transition: color 0.2s ease;
+        }
+
+        .status-text {
+            font-size: 16px;
+            font-weight: 470;
+            letter-spacing: -0.1px;
+            transition: color 0.2s ease;
+        }
+
+        .timestamp {
+            font-size: 16px;
+            font-weight: 500;
+            white-space: nowrap;
+            margin-left: 12px;
+            padding: 6px 14px;
+            border-radius: 40px;
+            line-height: 1;
+            transition: background-color 0.2s ease, color 0.2s ease, border 0.2s ease;
+        }
+
+        .timestamp:empty {
+            display: none;
+        }
+
+        .chat-row:last-child {
+            border-bottom: none;
+        }
+
+        .footer-status {
+            padding: 16px 24px;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            transition: background-color 0.2s ease, border 0.2s ease, color 0.2s ease;
+        }
+
+        .avatar.team {
+            font-size: 26px;
+        }
+
+        /* botão de alternância */
+        .theme-toggle-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .theme-toggle-btn {
+            background: #2c2b0f;
+            color: #fff8d6;
+            border: 2px solid #414115;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+        }
+
+        .light-mode .theme-toggle-btn {
+            background: #fffc00;
+            color: #111;
+            border-color: #e0d600;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .theme-toggle-btn:active {
+            transform: scale(0.98);
+        }
+
+        .theme-icon {
+            font-size: 24px;
+        }
+
+        /* responsivo */
+        @media (max-width: 400px) {
+            .chat-header h1 { font-size: 28px; }
+            .name { font-size: 18px; }
+            .status-text { font-size: 15px; }
+            .timestamp { font-size: 15px; padding: 5px 12px; }
+            .avatar { width: 50px; height: 50px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body class="dark-mode"> <!-- começa em dark mode -->
+    <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        <!-- botão de alternância acima do card -->
+        <div class="theme-toggle-container">
+            <button class="theme-toggle-btn" id="themeToggleBtn">
+                <span class="theme-icon" id="themeIcon">🌙</span>
+                <span id="themeText">Modo Escuro</span>
+            </button>
+        </div>
+
+        <!-- card do chat (mesma estrutura, agora com temas) -->
+        <div class="snapchat-card">
+            <!-- header: Chat e hora 4:12 -->
+            <div class="chat-header">
+                <h1>Chat</h1>
+                <span class="time">14:38</span>
+            </div>
+
+            <!-- lista de conversas com fonte maior -->
+            <div class="chat-list">
+                <!-- Stacy SR · ☑ Received - 1h -->
+                <div class="chat-row">
+                    <div class="avatar stacy">J</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">Jonas</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-icon">🎦</span>
+                            <span class="status-text">video</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">1h atrás</span>
+                </div>
+
+                <!-- Ruhi · ☐ Say Hi -->
+                <div class="chat-row">
+                    <div class="avatar ruhi">R</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">Raul</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-text">boa tarde</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">12min atrás</span>
+                </div>
+
+                <!-- Anandu · ☑ New Snap - 1d -->
+                <div class="chat-row">
+                    <div class="avatar anandu">A</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">Ana</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-icon">📸</span>
+                            <span class="status-text">foto</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">1min atrás</span>
+                </div>
+
+                <!-- Simran FC · ☐ Received - 3d -->
+                <div class="chat-row">
+                    <div class="avatar simran">S</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">Simone</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-icon">📸</span>
+                            <span class="status-text">foto</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">3min atrás</span>
+                </div>
+
+                <!-- Team Snapchat · ☑ New Snap - 1w -->
+                <div class="chat-row">
+                    <div class="avatar team">👻</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">Team Snapchat</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-icon">☑️</span>
+                            <span class="status-text">New Snap</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">1h atrás</span>
+                </div>
+
+                <!-- Ani bro · ☐ Received - 6d -->
+                <div class="chat-row">
+                    <div class="avatar ani">G</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">guilherme</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-text">kkkkkk</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">6meses atrás</span>
+                </div>
+
+                <!-- Flexible · ☑ Opened - 1w -->
+                <div class="chat-row">
+                    <div class="avatar flex">N</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">narga</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-icon">📸</span>
+                            <span class="status-text">se liga nessa print</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">10min atrás</span>
+                </div>
+
+                <!-- Prince Singh · ☐ Say Hi -->
+                <div class="chat-row">
+                    <div class="avatar prince">F</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">fanho</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-text">jogar?</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">12h atrás</span>
+                </div>
+
+                <!-- Ritika Rajan · ☐ Received - 11m -->
+                <div class="chat-row">
+                    <div class="avatar ritika">L</div>
+                    <div class="chat-info">
+                        <div class="name-row">
+                            <span class="name">largo</span>
+                        </div>
+                        <div class="status-line">
+                            <span class="status-text">...</span>
+                        </div>
+                    </div>
+                    <span class="timestamp">escrevendo</span>
+                </div>
+
+                
+
+            <!-- rodapé -->
+            <div class="footer-status">
+                <span>💬  chats</span>
+                <span id="themeFooter">🌙 escuro</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- javascript para alternar tema -->
+    <script>
+        const toggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const themeFooter = document.getElementById('themeFooter');
+        const body = document.body;
+
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Modo Escuro';
+                if (themeFooter) themeFooter.textContent = '🌙 escuro';
+            } else {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Modo Claro';
+                if (themeFooter) themeFooter.textContent = '☀️ claro';
+            }
+        }
+
+        // alternar ao clicar
+        toggleBtn.addEventListener('click', () => {
+            if (body.classList.contains('dark-mode')) {
+                setTheme('light');
+            } else {
+                setTheme('dark');
+            }
+        });
+
+        // tema inicial já é dark (definido no HTML)
+        setTheme('dark');
+    </script>
+</body>
+</html>
